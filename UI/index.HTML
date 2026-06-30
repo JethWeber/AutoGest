@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AG AutoGest - Sistema Integrado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+        :root { --bg-dark: #050a1a; --card-dark: #0a192f; --accent: #00ff99; --highlight: #3399FF; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-dark); color: #ccd6f6; margin: 0; overflow: hidden; }
+        .urbanist { font-family: 'Urbanist', sans-serif; }
+        .glass { background: rgba(10, 25, 47, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .btn-glow:hover { box-shadow: 0 0 15px rgba(0, 255, 153, 0.4); transform: translateY(-2px); }
+        .fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; }
+        input::placeholder { color: #4b5563; }
+    </style>
+</head>
+<body>
+
+<div id="app" class="h-screen w-full flex overflow-hidden">
+
+    <transition name="fade">
+        <div v-if="view === 'hero'" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,_var(--card-dark)_0%,_#000_100%)] p-6 text-center">
+            <div class="mb-8">
+                <h1 class="urbanist text-7xl font-bold text-white"><span class="text-[#3399FF]">AG</span> AutoGest</h1>
+                <p class="text-[#00ff99] text-2xl mt-2 tracking-widest font-semibold">Eficiência Automatizada. Gestão Inteligente.</p>
+            </div>
+            <p class="max-w-2xl text-lg text-slate-400 mb-10">Transforme seus processos manuais em fluxos de trabalho digitais e automáticos com AutoGest</p>
+            <button @click="view = 'login'" class="bg-emerald-500 text-slate-950 font-bold py-4 px-10 rounded-full btn-glow transition-all uppercase tracking-tighter">
+                Avançar para o Login <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+    </transition>
+
+    <transition name="fade">
+        <div v-if="view === 'login'" class="absolute inset-0 z-40 flex items-center justify-center bg-[#050a1a]">
+            <div class="w-full max-w-md glass p-10 rounded-3xl shadow-2xl border-emerald-500/20">
+                <div class="text-center mb-8">
+                    <h2 class="urbanist text-4xl font-bold text-white mb-2">AG AutoGest</h2>
+                    <p class="text-slate-400">Entre com suas credenciais corporativas</p>
+                </div>
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2"> E-mail </label>
+                        <input v-model="form.email" type="email" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none transition-all" placeholder="usuario@empresa.com">
+                    </div>
+                    <div class="relative">
+                        <label class="block text-sm font-medium mb-2">Senha</label>
+                        <input v-model="form.password" :type="showPass ? 'text' : 'password'" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none transition-all" placeholder="••••••••">
+                        <button @click="showPass = !showPass" class="absolute right-4 top-11 text-slate-500 hover:text-emerald-400">
+                            <i :class="showPass ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                        </button>
+                    </div>
+                    <button @click="handleLogin" :disabled="loading" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-4 rounded-xl transition-all uppercase mt-4 flex justify-center items-center gap-3">
+                        <span v-if="!loading">Entrar no Sistema</span>
+                        <i v-else class="fas fa-circle-notch animate-spin"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </transition>
+
+    <template v-if="view !== 'hero' && view !== 'login'">
+        
+        <aside class="w-72 bg-[#0a192f] border-r border-white/5 flex flex-col p-6">
+            <div class="mb-12">
+                <h1 class="urbanist text-3xl font-bold text-white"><span class="text-[#3399FF]">AG</span> AutoGest</h1>
+            </div>
+            <nav class="flex-1 space-y-2">
+                <button v-for="nav in menu" :key="nav.id" @click="view = nav.id" 
+                    :class="view === nav.id ? 'bg-emerald-500/10 text-emerald-400' : 'text-slate-400 hover:bg-slate-800'"
+                    class="w-full flex items-center gap-4 px-4 py-4 rounded-xl transition-all font-medium">
+                    <i :class="nav.icon"></i> {{ nav.label }}
+                </button>
+            </nav>
+            <div class="mt-auto pt-6 border-t border-white/5">
+                <button @click="view = 'hero'" class="text-red-400 hover:text-red-300 flex items-center gap-3 px-4">
+                    <i class="fas fa-sign-out-alt"></i> Voltar 
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-10 overflow-y-auto relative bg-[#050a1a]">
+            
+            <div class="flex justify-between items-center mb-10">
+                <div>
+                    <h2 class="text-3xl font-bold text-white">{{ currentPageTitle }}</h2>
+                    <p class="text-slate-500 text-sm"> Bem-vindo/a de volta, {{ form.email.split('@')[0] }}</p>
+                </div>
+                <div class="flex items-center gap-4 glass py-2 px-4 rounded-full">
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-white">Colaborador AG</p>
+                        <p class="text-xs text-emerald-400">Online</p>
+                    </div>
+                    <img src="https://i.pravatar.cc/150?u=ag" class="w-10 h-10 rounded-full border-2 border-emerald-500">
+                </div>
+            </div>
+
+            <div v-if="view === 'dashboard'" class="space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div v-for="card in stats" class="glass p-6 rounded-2xl border-l-4" :style="{ borderColor: card.color }">
+                        <p class="text-xs uppercase text-slate-500 font-bold mb-2">{{ card.label }}</p>
+                        <p class="text-3xl font-bold text-white">{{ card.value }}</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 glass p-8 rounded-3xl">
+                        <h3 class="text-xl font-bold mb-6 flex items-center gap-3">
+                            <i class="fas fa-chart-line text-emerald-400"></i> Rendimento de Automação
+                        </h3>
+                        <canvas id="mainChart" height="250"></canvas>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold mb-6">Ações Rápidas</h3>
+                        <button @click="view = 'contratos'" class="w-full glass p-5 rounded-2xl hover:bg-emerald-500 transition-all group flex items-center gap-4">
+                            <div class="bg-emerald-500/20 group-hover:bg-white/20 p-3 rounded-lg"><i class="fas fa-file-signature text-emerald-400 group-hover:text-white"></i></div>
+                            <span class="font-bold group-hover:text-slate-950">GERAR CONTRATO</span>
+                        </button>
+                        <button @click="view = 'relatorios'" class="w-full glass p-5 rounded-2xl hover:bg-blue-500 transition-all group flex items-center gap-4">
+                            <div class="bg-blue-500/20 group-hover:bg-white/20 p-3 rounded-lg"><i class="fas fa-file-invoice text-blue-400 group-hover:text-white"></i></div>
+                            <span class="font-bold group-hover:text-slate-950">COMPILAR RELATÓRIO</span>
+                        </button>
+                        <button @click="view = 'certificados'" class="w-full glass p-5 rounded-2xl hover:bg-purple-500 transition-all group flex items-center gap-4">
+                            <div class="bg-purple-500/20 group-hover:bg-white/20 p-3 rounded-lg"><i class="fas fa-certificate text-purple-400 group-hover:text-white"></i></div>
+                            <span class="font-bold group-hover:text-slate-950">EMITIR CERTIFICADOS</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="view === 'contratos'" class="max-w-4xl mx-auto glass p-10 rounded-3xl border-blue-500/20">
+                <div class="grid grid-cols-2 gap-6 mb-8">
+                    <div class="col-span-1">
+                        <label class="block text-sm mb-2">Nome do Cliente</label>
+                        <input type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3" placeholder="Ex: Tech Solutions Ltda">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-sm mb-2">Data Contrato</label>
+                        <input type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm mb-2">Áreas de Interesse</label>
+                        <select class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3">
+                            <option>Automação Industrial</option>
+                            <option>Gestão de RH</option>
+                            <option>Financeiro</option>
+                        </select>
+                    </div>
+                </div>
+                <button @click="runSimulation" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-5 rounded-2xl shadow-lg transition-all flex justify-center items-center gap-3">
+                    <i class="fas fa-robot"></i> GERAR CONTRATO AUTOMÁTICO
+                </button>
+            </div>
+
+            <div v-if="view === 'relatorios'" class="max-w-4xl mx-auto glass p-10 rounded-3xl">
+                <div class="grid grid-cols-2 gap-6 mb-8">
+                    <div class="col-span-1">
+                        <label class="block text-sm mb-2">Departamento Responsável</label>
+                        <select class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3">
+                            <option>Operações</option>
+                            <option>Comercial</option>
+                        </select>
+                    </div>
+                    <div class="col-span-1">
+                        
+                        <input type="month" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3">
+                    </div>
+                </div>
+                <button @click="runSimulation" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-5 rounded-2xl flex justify-center items-center gap-3">
+                    <i class="fas fa-file-export"></i> COMPILAR E AUTOMATIZAR RELATÓRIO
+                </button>
+            </div>
+
+            <div v-if="view === 'certificados'" class="max-w-4xl mx-auto space-y-8">
+                <div class="glass p-10 rounded-3xl border-dashed border-2 border-emerald-500/30 text-center">
+                    <i class="fas fa-cloud-upload-alt text-5xl text-emerald-400 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Upload de Lista de Participantes</h3>
+                    <p class="text-slate-500">Arraste e solte o arquivo Excel/CSV aqui ou clique para buscar</p>
+                    <input type="file" class="hidden" id="fileCert">
+                    <label for="fileCert" class="inline-block mt-6 bg-slate-800 px-6 py-2 rounded-lg cursor-pointer hover:bg-slate-700 transition-all">Selecionar Arquivo</label>
+                </div>
+                <button @click="runSimulation" class="w-full bg-emerald-500 text-slate-950 font-bold py-5 rounded-2xl flex justify-center items-center gap-3">
+                    <i class="fas fa-print"></i> EMITIR CERTIFICADO
+                </button>
+            </div>
+
+            <div v-if="view === 'sucesso'" class="fixed inset-0 z-50 bg-[#050a1a]/95 flex items-center justify-center p-6">
+                <div class="w-full max-w-2xl glass p-10 rounded-3xl text-center border-emerald-500/30">
+                    <div class="w-24 h-24 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_30px_rgba(0,255,153,0.5)]">
+                        <i class="fas fa-check text-4xl text-slate-900"></i>
+                    </div>
+                    <h2 class="urbanist text-4xl font-bold text-white mb-2">Processamento Concluído!</h2>
+                    <p class="text-emerald-400 mb-10">Os documentos foram gerados e sincronizados com sucesso.</p>
+                    
+                    <div class="grid grid-cols-1 gap-4 mb-10 text-left">
+                        <div v-for="file in files" class="bg-slate-900/50 p-4 rounded-xl flex justify-between items-center border border-slate-800">
+                            <span class="text-sm"><i :class="file.icon" class="mr-3"></i> {{ file.name }}</span>
+                            <button class="bg-emerald-500/10 text-emerald-400 px-4 py-1 rounded-lg text-xs font-bold hover:bg-emerald-500 hover:text-slate-900 transition-all">DOWNLOAD</button>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button @click="view = 'dashboard'" class="flex-1 bg-emerald-500 text-slate-950 font-bold py-4 rounded-xl">Iniciar Novo Processo</button>
+                        <button @click="view = 'hero'" class="flex-1 bg-slate-800 text-white font-bold py-4 rounded-xl">Sair do Sistema</button>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="loading" class="fixed inset-0 z-[100] bg-black/60 backdrop-blur-md flex flex-col items-center justify-center">
+                <div class="w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+                <p class="text-emerald-400 font-bold animate-pulse">AG AutoGest: Processando via .NET Core...</p>
+            </div>
+
+        </main>
+    </template>
+</div>
+
+<script>
+    const { createApp, ref, computed, nextTick } = Vue;
+
+    createApp({
+        setup() {
+            const view = ref('hero');
+            const loading = ref(false);
+            const showPass = ref(false);
+            const form = ref({ email: '', password: '' });
+            
+            const menu = [
+                { id: 'dashboard', label: 'Dashboard', icon: 'fas fa-th-large' },
+                { id: 'contratos', label: 'Contratos', icon: 'fas fa-file-contract' },
+                { id: 'relatorios', label: 'Relatórios', icon: 'fas fa-chart-bar' },
+                { id: 'certificados', label: 'Certificados', icon: 'fas fa-award' },
+                { id: 'configuracoes', label: 'Configurações', icon: 'fas fa-cog' },
+            ];
+
+            const stats = [
+                { label: 'Tarefas Pendentes', value: '12', color: '#3399FF' },
+                { label: 'Processos em Andamento', value: '08', color: '#00ff99' },
+                { label: 'Eficiência Atual', value: '92%', color: '#a855f7' },
+                { label: 'Economia Mensal', value: 'R$ 15.700', color: '#f59e0b' },
+            ];
+
+            const files = [
+                { name: 'Contrato_Assinado.pdf', icon: 'far fa-file-pdf text-red-400' },
+                { name: 'Relatorio_Mensal.docx', icon: 'far fa-file-word text-blue-400' },
+                { name: 'Certificados_Lote.zip', icon: 'far fa-file-archive text-amber-400' },
+            ];
+
+            const currentPageTitle = computed(() => {
+                const item = menu.find(m => m.id === view.value);
+                return item ? item.label : 'Sistema AG';
+            });
+
+            const handleLogin = () => {
+                if(!form.value.email) return alert('Insira seu e-mail');
+                loading.value = true;
+                setTimeout(() => {
+                    loading.value = false;
+                    view.value = 'dashboard';
+                    renderChart();
+                }, 1500);
+            };
+
+            const runSimulation = () => {
+                loading.value = true;
+                setTimeout(() => {
+                    loading.value = false;
+                    view.value = 'sucesso';
+                }, 2000);
+            };
+
+            const renderChart = () => {
+                nextTick(() => {
+                    const canvas = document.getElementById('mainChart');
+                    if(!canvas) return;
+                    new Chart(canvas, {
+                        type: 'line',
+                        data: {
+                            labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4'],
+                            datasets: [{
+                                label: 'Economia de Tempo (h)',
+                                data: [12, 45, 30, 80],
+                                borderColor: '#00ff99',
+                                backgroundColor: 'rgba(0, 255, 153, 0.1)',
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+                                x: { grid: { display: false }, ticks: { color: '#64748b' } }
+                            }
+                        }
+                    });
+                });
+            };
+
+            return { 
+                view, loading, showPass, form, menu, stats, files,
+                currentPageTitle, handleLogin, runSimulation 
+            };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>

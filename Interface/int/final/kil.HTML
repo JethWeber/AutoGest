@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AG AutoGest - Sistema Integrado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Urbanist:wght=400;600;700&family=Inter:wght=300;400;500;600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+        :root { --bg-dark: #050a1a; --card-dark: #0a192f; --accent: #00ff99; --highlight: #3399FF; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-dark); color: #ccd6f6; margin: 0; overflow: hidden; }
+        .urbanist { font-family: 'Urbanist', sans-serif; }
+        .contract-font { font-family: 'EB Garamond', serif; }
+        .glass { background: rgba(10, 25, 47, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .btn-glow:hover { box-shadow: 0 0 15px rgba(0, 255, 153, 0.4); transform: translateY(-2px); }
+        .fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; }
+        input::placeholder, select::placeholder, textarea::placeholder { color: #4b5563; }
+        select { appearance: none; background-image: url("data:image/svg+xml;utf8,<svg fill='%23ccd6f6' height='24' viewBox='0 0 24 24' w='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>"); background-repeat: no-repeat; background-position: right 12px center; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050a1a; }
+        ::-webkit-scrollbar-thumb { background: #172a45; border-radius: 10px; }
+        
+        .watermark-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            width: 280px;
+            height: 280px;
+            border: 6px double #10b981;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            opacity: 0.06;
+            pointer-events: none;
+            font-family: 'Inter', sans-serif;
+            font-weight: bold;
+            color: #10b981;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app" class="h-screen w-full flex overflow-hidden">
+
+    <!-- TELA 1: HERO -->
+    <transition name="fade">
+        <div v-if="view === 'hero'" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,_var(--card-dark)_0%,_#000_100%)] p-6 text-center">
+            <div class="mb-8">
+                <h1 class="urbanist text-7xl font-bold text-white"><span class="text-[#3399FF]">AG</span> AutoGest</h1>
+                <p class="text-[#00ff99] text-2xl mt-2 tracking-widest font-semibold">Eficiência Automatizada. Gestão Inteligente.</p>
+            </div>
+            <p class="max-w-2xl text-lg text-slate-400 mb-10">Transforme seus processos manuais em fluxos de trabalho digitais e automáticos com AutoGest</p>
+            <button @click="view = 'login'" class="bg-emerald-500 text-slate-950 font-bold py-4 px-10 rounded-full btn-glow transition-all uppercase tracking-tighter">
+                Avançar para o Login <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+    </transition>
+
+    <!-- TELA 2: LOGIN -->
+    <transition name="fade">
+        <div v-if="view === 'login'" class="absolute inset-0 z-40 flex items-center justify-center bg-[#050a1a]">
+            <div class="w-full max-w-md glass p-10 rounded-3xl shadow-2xl border-emerald-500/20">
+                <div class="text-center mb-8">
+                    <h2 class="urbanist text-4xl font-bold text-white mb-2">AG AutoGest</h2>
+                    <p class="text-slate-400">Entre com suas credenciais corporativas</p>
+                </div>
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2"> E-mail </label>
+                        <input v-model="form.email" type="email" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none transition-all" placeholder="usuario@empresa.com">
+                    </div>
+                    <div class="relative">
+                        <label class="block text-sm font-medium mb-2">Senha</label>
+                        <input v-model="form.password" :type="showPass ? 'text' : 'password'" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none transition-all" placeholder="••••••••">
+                        <button @click="showPass = !showPass" class="absolute right-4 top-11 text-slate-500 hover:text-emerald-400">
+                            <i :class="showPass ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                        </button>
+                    </div>
+                    <button @click="handleLogin" :disabled="loading" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-4 rounded-xl transition-all uppercase mt-4 flex justify-center items-center gap-3">
+                        <span v-if="!loading">Entrar no Sistema</span>
+                        <i v-else class="fas fa-circle-notch animate-spin"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </transition>
+
+    <!-- PAINEL INTERNO -->
+    <template v-if="view !== 'hero' && view !== 'login'">
+        
+        <!-- MENU LATERAL -->
+        <aside class="w-72 bg-[#0a192f] border-r border-white/5 flex flex-col p-6">
+            <div class="mb-12">
+                <h1 class="urbanist text-3xl font-bold text-white"><span class="text-[#3399FF]">AG</span> AutoGest</h1>
+            </div>
+            <nav class="flex-1 space-y-2">
+                <button v-for="nav in menu" :key="nav.id" @click="changeView(nav.id)" 
+                    :class="view === nav.id ? 'bg-emerald-500/10 text-emerald-400' : 'text-slate-400 hover:bg-slate-800'"
+                    class="w-full flex items-center gap-4 px-4 py-4 rounded-xl transition-all font-medium">
+                    <i :class="nav.icon"></i> {{ nav.label }}
+                </button>
+            </nav>
+            <div class="mt-auto pt-6 border-t border-white/5">
+                <button @click="view = 'hero'" class="text-red-400 hover:text-red-300 flex items-center gap-3 px-4">
+                    <i class="fas fa-sign-out-alt"></i> Sair do Sistema
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="flex-1 p-10 overflow-y-auto relative bg-[#050a1a]">
+            
+            <div class="flex justify-between items-center mb-10">
+                <div>
+                    <h2 class="text-3xl font-bold text-white">{{ currentPageTitle }}</h2>
+                    <p class="text-slate-500 text-sm"> Bem-vindo/a de volta, laurindagaspar</p>
+                </div>
+                <div class="flex items-center gap-4 glass py-2 px-4 rounded-full">
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-white">Colaborador AG</p>
+                        <p class="text-xs text-emerald-400">Online</p>
+                    </div>
+                    <img src="https://i.pravatar.cc/150?u=ag" class="w-10 h-10 rounded-full border-2 border-emerald-500">
+                </div>
+            </div>
+
+            <!-- PÁGINA: DASHBOARD -->
+            <div v-if="view === 'dashboard'" class="space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass p-5 rounded-2xl border-l-4 border-amber-500">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold uppercase text-slate-400">Calendário Fiscal AGT</span>
+                            <i class="fas fa-calendar-alt text-amber-500"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-white">Imposto de Selo & Retenções</p>
+                        <p class="text-xs text-rose-400 mt-1"><i class="fas fa-exclamation-triangle"></i> Alerta Crítico: Todo dia 25</p>
+                    </div>
+                    <div class="glass p-5 rounded-2xl border-l-4 border-rose-500">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold uppercase text-slate-400">Rácio de Custos Fixos</span>
+                            <i class="fas fa-chart-pie text-rose-500"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-white">76.9% <span class="text-xs font-normal text-slate-400">Comprometido</span></p>
+                    </div>
+                    <div class="glass p-5 rounded-2xl border-l-4 border-blue-500">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold uppercase text-slate-400">Concentração de Receita</span>
+                            <i class="fas fa-shield-alt text-blue-500"></i>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed"><strong>Vulnerabilidade:</strong> 1 cliente activo representa mais de 80% do faturamento do mês.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div v-for="card in stats" class="glass p-6 rounded-2xl border-l-4" :style="{ borderColor: card.color }">
+                        <p class="text-xs uppercase text-slate-500 font-bold mb-2">{{ card.label }}</p>
+                        <p class="text-3xl font-bold text-white">{{ card.value }}</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 glass p-8 rounded-3xl">
+                        <h3 class="text-xl font-bold mb-6 flex items-center gap-3"><i class="fas fa-chart-line text-emerald-400"></i> Rendimento</h3>
+                        <canvas id="mainChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PÁGINA: CONTRATOS -->
+            <div v-if="view === 'contratos'" class="max-w-7xl mx-auto space-y-6">
+                <div class="flex gap-4 border-b border-slate-800 pb-2">
+                    <button @click="contractTab = 'cliente'" :class="contractTab === 'cliente' ? 'text-emerald-400 border-b-2 border-emerald-400 font-bold' : 'text-slate-400'" class="pb-2 px-4 transition-all">Contratos Comerciais (Clientes)</button>
+                    <button @click="contractTab = 'estagio'" :class="contractTab === 'estagio' ? 'text-emerald-400 border-b-2 border-emerald-400 font-bold' : 'text-slate-400'" class="pb-2 px-4 transition-all">Contratos de Estágio (RH)</button>
+                </div>
+
+                <!-- SUB-ABA: CONTRATOS DE CLIENTES (COM CAMPO DE OBSERVAÇÕES) -->
+                <div v-if="contractTab === 'cliente'" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Formulário Comercial -->
+                    <div class="lg:col-span-5 glass p-6 rounded-3xl space-y-4 max-h-[75vh] overflow-y-auto">
+                        <h3 class="text-base font-bold text-white mb-2"><i class="fas fa-handshake text-blue-400 mr-2"></i>Identificação do Cliente</h3>
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Empresa / Razão Social</label>
+                                <input type="text" v-model="comercial.empresa" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none focus:border-blue-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-slate-400 mb-1">NIF</label>
+                                    <input type="text" v-model="comercial.nif" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Representante Legal</label>
+                                    <input type="text" v-model="comercial.representante" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 class="text-base font-bold text-white pt-3 border-t border-slate-800"><i class="fas fa-file-invoice-dollar text-blue-400 mr-2"></i>Condições do Negócio</h3>
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Descrição do Serviço</label>
+                                <input type="text" v-model="comercial.servico" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none focus:border-blue-500" placeholder="Ex: Implementação do Sistema AutoGest">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Preço Mensal (AOA)</label>
+                                    <input type="text" v-model="comercial.valor" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Vigência / Duração</label>
+                                    <input type="text" v-model="comercial.vigencia" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none" placeholder="Ex: 12 Meses">
+                                </div>
+                            </div>
+                            <!-- CAMPO ADICIONADO: OBSERVAÇÕES -->
+                            <div>
+                                <label class="block text-slate-400 mb-1">Observações / Termos Adicionais</label>
+                                <textarea rows="3" v-model="comercial.observacoes" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none focus:border-blue-500 resize-none" placeholder="Ex: Isenção de taxa de suporte nos primeiros 3 meses..."></textarea>
+                            </div>
+                        </div>
+
+                        <button @click="runSimulation" class="w-full bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold py-3 rounded-xl transition-all text-sm tracking-wide shadow-md mt-2">
+                            <i class="fas fa-file-signature mr-2"></i> EMITIR CONTRATO COMERCIAL
+                        </button>
+                    </div>
+
+                    <!-- Visualizador A4 Comercial Clean -->
+                    <div class="lg:col-span-7 bg-[#f8fafc] text-slate-900 p-12 rounded-2xl max-h-[75vh] overflow-y-auto shadow-2xl relative border border-slate-200">
+                        <div class="flex justify-between items-start border-b pb-4 mb-6">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wide text-slate-800">E. Empreende Comércio e Serviços, Lda.</h4>
+                                <p class="text-[10px] text-slate-500">Luanda, Angola | NIF: 5002595532</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-slate-500 text-[10px] font-mono font-bold">CONTRATO PRESTAÇÃO</span>
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-6">
+                            <h3 class="contract-font text-lg font-bold uppercase tracking-tight text-slate-900">CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h3>
+                        </div>
+
+                        <div class="contract-font text-[13px] leading-relaxed text-justify space-y-4 text-slate-800">
+                            <p>As partes firmam entre si o presente acordo de prestação de serviços. De um lado, como <strong>CONTRATADA</strong>, a empresa <strong>E. Empreende Comércio e Prestação de Serviços, Lda.</strong>, e do outro lado, na qualidade de <strong>CONTRATANTE</strong>:</p>
+
+                            <div class="bg-white border p-3 rounded-lg space-y-1 text-[12px]">
+                                <div>• <strong>Cliente:</strong> {{ comercial.empresa || '________________________________________' }}</div>
+                                <div>• <strong>NIF:</strong> {{ comercial.nif || '____________________' }}</div>
+                                <div>• <strong>Representante Legal:</strong> {{ comercial.representante || '____________________' }}</div>
+                            </div>
+
+                            <p>Regulados em conformidade com as seguintes cláusulas diretas:</p>
+
+                            <div><strong>Cláusula 1.ª (Objeto)</strong> — O presente contrato estabelece o fornecimento e execução do serviço de: <span class="font-semibold text-slate-900">{{ comercial.servico || '____________________' }}</span>.</div>
+
+                            <div><strong>Cláusula 2.ª (Preço e Pagamento)</strong> — Como contraprestação, a Contratante pagará o montante fixado de <strong class="text-blue-700">{{ comercial.valor || '0,00' }} AOA</strong> mensais, liquidados até ao 5.º dia útil do mês correspondente.</div>
+
+                            <div><strong>Cláusula 3.ª (Vigência)</strong> — Este termo entra em vigor imediato com duração estabelecida por <strong>{{ comercial.vigencia || '____________________' }}</strong>.</div>
+
+                            <!-- SEÇÃO VISUAL ADICIONADA: OBSERVAÇÕES -->
+                            <div v-if="comercial.observacoes" class="mt-4 p-3 bg-slate-100 border-l-4 border-blue-500 rounded-r text-[12px]">
+                                <strong>Observações Especiais:</strong>
+                                <p class="italic text-slate-700 mt-1">{{ comercial.observacoes }}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-16 pt-6 border-t grid grid-cols-2 gap-6 text-center text-[10px] font-sans">
+                            <div class="flex flex-col justify-between h-12">
+                                <div class="w-full border-b border-slate-300 mx-auto"></div>
+                                <span class="font-semibold text-slate-700">Pela Contratada</span>
+                            </div>
+                            <div class="flex flex-col justify-between h-12">
+                                <div class="w-full border-b border-slate-300 mx-auto"></div>
+                                <span class="font-semibold text-slate-700">Pela Contratante</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-ABA: CONTRATOS DE ESTÁGIO -->
+                <div v-if="contractTab === 'estagio'" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-5 glass p-6 rounded-3xl space-y-4 max-h-[75vh] overflow-y-auto">
+                        <h3 class="text-lg font-bold text-white mb-2"><i class="fas fa-user-edit text-emerald-400 mr-2"></i>Variáveis do Estagiário</h3>
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="col-span-2">
+                                <label class="block text-slate-400 mb-1">Nome Completo</label>
+                                <input type="text" v-model="estagio.nome" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Idade (anos)</label>
+                                <input type="number" v-model="estagio.idade" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Nº Bilhete Identidade</label>
+                                <input type="text" v-model="estagio.bi" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-slate-400 mb-1">Morada Atual</label>
+                                <input type="text" v-model="estagio.morada" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-slate-400 mb-1">Habilitações / Curso</label>
+                                <input type="text" v-model="estagio.curso" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-slate-400 mb-1">Instituição de Ensino</label>
+                                <input type="text" v-model="estagio.instituicao" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none">
+                            </div>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-white pt-2 border-t border-slate-800"><i class="fas fa-sliders-h text-emerald-400 mr-2"></i>Cláusulas e Parâmetros</h3>
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="col-span-2">
+                                <label class="block text-slate-400 mb-1">Departamento</label>
+                                <select v-model="estagio.departamento" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white cursor-pointer">
+                                    <option>Tecnologia da Informação (TI)</option>
+                                    <option>Contabilidade e Finanças</option>
+                                    <option>Marketing Digital & Vendas</option>
+                                    <option>Operações e Gestão de Projetos</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Carga Semanal</label>
+                                <input type="text" v-model="estagio.carga" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Regime</label>
+                                <select v-model="estagio.regime" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white cursor-pointer">
+                                    <option>Presencial</option>
+                                    <option>Híbrido</option>
+                                    <option>Remoto</option>
+                                </select>
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-slate-400 mb-1">Metas Iniciais / KPI Operacional (Avaliação Quinzenal)</label>
+                                <input type="text" v-model="estagio.kpi" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                            <input type="checkbox" v-model="estagio.ofereceTransporte" id="chkTrans" class="w-4 h-4 rounded border-slate-700 bg-slate-900 text-emerald-500">
+                            <label for="chkTrans" class="text-xs text-slate-300 cursor-pointer">Incluir apoio de transporte subsidiado</label>
+                        </div>
+
+                        <button @click="runSimulation" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition-all text-sm tracking-wide shadow-md">
+                            <i class="fas fa-file-signature mr-2"></i> EMITIR CONTRATO JURÍDICO
+                        </button>
+                    </div>
+
+                    <!-- PRÉ-VISUALIZAÇÃO ESTILIZADA ESTILO PAPEL TIMBRADO (A4 PREVIEW) -->
+                    <div class="lg:col-span-7 bg-[#f8fafc] text-slate-900 p-12 rounded-2xl max-h-[75vh] overflow-y-auto shadow-2xl relative border border-slate-200">
+                        <div class="watermark-seal">
+                            E. Empreende<br>
+                            <span class="text-[10px] tracking-widest">NIF: 5002595532</span><br>
+                            <span class="text-[14px] text-emerald-600">★ AUTENTICADO ★</span>
+                        </div>
+
+                        <div class="flex justify-between items-start border-b-2 border-slate-300 pb-4 mb-6">
+                            <div>
+                                <h4 class="text-sm font-bold uppercase tracking-wide text-slate-800">E. Empreende Comércio e Serviços, Lda.</h4>
+                                <p class="text-[10px] text-slate-500">Maianga, Travessa da Sorte, Prédio n° 20 | NIF: 5002595532</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-1 rounded">DOCUMENTO DE ESTÁGIO</span>
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-6">
+                            <h3 class="contract-font text-xl font-bold uppercase tracking-tight text-slate-900 decoration-slate-400 underline decoration-1 underline-offset-4">Contrato de Estágio Não Remunerado</h3>
+                        </div>
+
+                        <div class="contract-font text-[13px] leading-relaxed text-justify space-y-4 text-slate-800">
+                            <p>Pelo presente instrumentu particular, as partes ajustam entre si este Contrato de Estágio Não Remunerado[cite: 5]. De um lado, como <strong>CONCEDENTE</strong>, a empresa <strong>E. Empreende Comércio e Prestação de Serviços, Lda.</strong>, representada pela sua CEO, Sr.ª Erminda Calunga[cite: 5]. Do outro lado, como <strong>ESTAGIÁRIO</strong>:</p>
+
+                            <div class="bg-white border border-slate-200 p-3 rounded-lg space-y-1 text-[12px] shadow-sm">
+                                <div>• <strong>Nome:</strong> {{ estagio.nome || '________________________________________' }}</div>
+                                <div class="grid grid-cols-2">
+                                    <div>• <strong>Idade:</strong> {{ estagio.idade || '___' }} anos</div>
+                                    <div>• <strong>B.I. Nº:</strong> {{ estagio.bi || '____________________' }}</div>
+                                </div>
+                                <div>• <strong>Residência:</strong> {{ estagio.morada || '________________________________________' }}</div>
+                                <div>• <strong>Instituição / Curso:</strong> {{ estagio.instituicao || '______' }} — {{ estagio.curso || '______' }}[cite: 5].</div>
+                            </div>
+
+                            <p>As partes estabelecem mútua conformidade sob as seguintes cláusulas:</p>
+
+                            <div><strong>Cláusula 1.ª (Objeto e Regime)</strong> — O estágio realizar-se-á no departamento de <strong>{{ estagio.departamento }}</strong>, cumprindo {{ estagio.carga || '20 horas' }} semanais sob o regime <strong>{{ estagio.regime }}</strong>[cite: 5].</div>
+
+                            <div class="border-l-4 border-emerald-500 pl-3 bg-emerald-50/50 py-1.5 rounded-r">
+                                <strong>Cláusula 4.ª (Avaliação por Objetivos - OKR/KPI)</strong> — O Estagiário vincula-se ao cumprimento das metas do Plano de Desenvolvimento Individual (PDI), condicionado ao KPI específico de: <span class="italic font-semibold text-slate-900">“{{ estagio.kpi || '[Descrever meta]' }}”</span>, com monitorização quinzenal.
+                            </div>
+
+                            <div>
+                                <strong>Cláusula 8.ª (Natureza Financeira e Subsídios)</strong> — 
+                                <span v-if="estagio.ofereceTransporte">A Concedente assegurará ao Estagiário um apoio não financeiro sob a forma de <strong>transporte subsidiado</strong> unicamente aplicável às deslocações externas[cite: 5].</span>
+                                <span v-else>O presente estágio é puramente curricular e não remunerado, sem atribuição de bolsa ou ajuda de custo de transporte, não gerando vínculos laborais[cite: 5].</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-12 pt-6 border-t border-slate-300 grid grid-cols-2 gap-6 text-center text-[11px] font-sans">
+                            <div class="flex flex-col justify-between h-16">
+                                <div class="w-full border-b border-slate-400 mx-auto mb-1"></div>
+                                <span class="font-bold text-slate-800 text-[10px]">E. Empreende Comércio e Prestação de Serviços, Lda.</span>
+                            </div>
+                            <div class="flex flex-col justify-between h-16">
+                                <div class="w-full border-b border-slate-400 mx-auto mb-1"></div>
+                                <span class="font-bold text-slate-800 text-[10px] truncate">{{ estagio.nome || 'Assinatura do Estagiário' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PÁGINA: RELATÓRIOS -->
+            <div v-if="view === 'relatorios'" class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-5 glass p-6 rounded-3xl space-y-6 max-h-[75vh] overflow-y-auto">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Selecione o Modelo de Relatório:</label>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <button @click="reportModel = 'operacoes'" :class="reportModel === 'operacoes' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-900 border border-slate-700 text-slate-300'" class="p-3 rounded-xl transition-all">Operações</button>
+                            <button @click="reportModel = 'comercial'" :class="reportModel === 'comercial' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-900 border border-slate-700 text-slate-300'" class="p-3 rounded-xl transition-all">Comercial</button>
+                            <button @click="reportModel = 'ti'" :class="reportModel === 'ti' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-900 border border-slate-700 text-slate-300'" class="p-3 rounded-xl transition-all">Tecnologia (TI)</button>
+                            <button @click="reportModel = 'rh'" :class="reportModel === 'rh' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-900 border border-slate-700 text-slate-300'" class="p-3 rounded-xl transition-all">Recursos Humanos</button>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-800 pt-4 space-y-4 text-xs">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Mês de Referência</label>
+                                <select v-model="relatorio.mes" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white cursor-pointer">
+                                    <option>Maio / 2026</option>
+                                    <option>Junho / 2026</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Indicador de Rendimento</label>
+                                <div class="relative flex items-center">
+                                    <input type="number" min="0" max="100" v-model="relatorio.rendimento" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white pl-3 pr-8 outline-none focus:border-emerald-500">
+                                    <span class="absolute right-3 text-emerald-400 font-bold">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-if="reportModel === 'operacoes'" class="space-y-4 bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-emerald-400 uppercase text-[11px] tracking-wider mb-2">Métricas de Operações</h4>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Projetos de Consultoria Monitorizados</label>
+                                <input type="number" v-model="relatorio.operacoes.projetos" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Eficiência Operacional Global</label>
+                                <div class="relative flex items-center">
+                                    <input type="number" v-model="relatorio.operacoes.eficiencia" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white pr-8">
+                                    <span class="absolute right-3 text-emerald-400 font-bold">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-if="reportModel === 'comercial'" class="space-y-4 bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-emerald-400 uppercase text-[11px] tracking-wider mb-2">Métricas Comerciais</h4>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Novos Contratos Fechados</label>
+                                <input type="number" v-model="relatorio.comercial.novosContratos" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Taxa de Conversão de Leads</label>
+                                <div class="relative flex items-center">
+                                    <input type="number" v-model="relatorio.comercial.conversao" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white pr-8">
+                                    <span class="absolute right-3 text-emerald-400 font-bold">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-if="reportModel === 'ti'" class="space-y-4 bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-emerald-400 uppercase text-[11px] tracking-wider mb-2">Métricas de Tecnologia</h4>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Modelos Automatizados no AutoGest</label>
+                                <input type="number" v-model="relatorio.ti.modulos" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Disponibilidade do Sistema (Uptime)</label>
+                                <div class="relative flex items-center">
+                                    <input type="number" step="0.01" v-model="relatorio.ti.uptime" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white pr-8">
+                                    <span class="absolute right-3 text-emerald-400 font-bold">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-if="reportModel === 'rh'" class="space-y-4 bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+                            <h4 class="font-bold text-emerald-400 uppercase text-[11px] tracking-wider mb-2">Métricas de RH & Estágios</h4>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Avaliações de PDI Realizadas</label>
+                                <input type="number" v-model="relatorio.rh.pdis" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Taxa de Retenção de Talentos</label>
+                                <div class="relative flex items-center">
+                                    <input type="number" v-model="relatorio.rh.retencao" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white pr-8">
+                                    <span class="absolute right-3 text-emerald-400 font-bold">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button @click="runSimulation" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition-all text-sm tracking-wide">
+                        <i class="fas fa-file-invoice mr-2"></i> COMPILAR RELATÓRIO OFICIAL
+                    </button>
+                </div>
+
+                <div class="lg:col-span-7 bg-white text-slate-900 p-10 rounded-2xl max-h-[75vh] overflow-y-auto shadow-2xl relative border border-slate-200">
+                    <div class="flex justify-between items-center border-b pb-4 mb-6 text-slate-700">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider">E. Empreende — Relatório Mensal</h4>
+                            <p class="text-[10px] text-slate-400">Emissão Automatizada via AG AutoGest</p>
+                        </div>
+                        <div class="text-right text-[11px] font-mono">
+                            <strong>Período:</strong> {{ relatorio.mes }}
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="text-center">
+                            <h3 class="text-sm font-bold uppercase text-slate-900 tracking-wide">
+                                Relatório de Desempenho Interno — Modelo de {{ reportModel.toUpperCase() }}
+                            </h3>
+                            <div class="w-16 h-0.5 bg-emerald-500 mx-auto mt-2"></div>
+                        </div>
+
+                        <div class="text-[12px] space-y-3 text-slate-700">
+                            <p>Este documento apresenta a consolidação dos dados quantitativos e indicadores estratégicos alcançados durante o mês de referência corporativa. O <strong>Indicador Geral de Rendimento</strong> do departamento fixou-se em <strong class="text-emerald-700 text-sm">{{ relatorio.rendimento }}%</strong>, refletindo a curva de eficiência e produtividade das metas internas.</p>
+                        </div>
+
+                        <div class="border border-slate-100 rounded-xl p-4 bg-slate-50/50 space-y-3 text-[12px]">
+                            <h5 class="font-bold text-slate-800 border-b pb-1 text-[11px] uppercase tracking-wider">Métricas Analíticas</h5>
+                            
+                            <div v-if="reportModel === 'operacoes'" class="space-y-2">
+                                <div class="flex justify-between"><span>• Projetos de Assessoria Geridos:</span><span class="font-bold">{{ relatorio.operacoes.projetos }}</span></div>
+                                <div class="flex justify-between"><span>• Eficiência Operacional das Equipas:</span><span class="font-bold">{{ relatorio.operacoes.eficiencia }}%</span></div>
+                            </div>
+
+                            <div v-if="reportModel === 'comercial'" class="space-y-2">
+                                <div class="flex justify-between"><span>• Novos Contratos de Prestação de Serviços:</span><span class="font-bold">{{ relatorio.comercial.novosContratos }} contratos</span></div>
+                                <div class="flex justify-between"><span>• Taxa de Conversão Comercial:</span><span class="font-bold">{{ relatorio.comercial.conversao }}%</span></div>
+                            </div>
+
+                            <div v-if="reportModel === 'ti'" class="space-y-2">
+                                <div class="flex justify-between"><span>• Modelos Automatizados:</span><span class="font-bold">{{ relatorio.ti.modulos }} integrados</span></div>
+                                <div class="flex justify-between"><span>• Disponibilidade dos Servidores (Uptime):</span><span class="font-bold">{{ relatorio.ti.uptime }}%</span></div>
+                            </div>
+
+                            <div v-if="reportModel === 'rh'" class="space-y-2">
+                                <div class="flex justify-between"><span>• Monitorizações de PDI / KPIs Efetuadas:</span><span class="font-bold">{{ relatorio.rh.pdis }} avaliações</span></div>
+                                <div class="flex justify-between"><span>• Índice de Retenção de Estagiários:</span><span class="font-bold">{{ relatorio.rh.retencao }}%</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PÁGINA: CERTIFICADOS -->
+            <div v-if="view === 'certificados'" class="max-w-5xl mx-auto glass p-10 rounded-3xl border-purple-500/20 shadow-xl">
+                <div class="mb-6">
+                    <h3 class="text-2xl font-bold text-white mb-1">Emissor de Certificados</h3>
+                    <div class="w-20 h-1 bg-purple-500 rounded"></div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Nome Completo do Participante:</label>
+                            <input type="text" v-model="certificado.participante" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-purple-500 outline-none transition-all" placeholder="Ex: Cláudia Reyes">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Nome da Atividade / Evento (Digite livremente):</label>
+                            <input type="text" v-model="certificado.evento" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-purple-500 outline-none transition-all" placeholder="Ex: Curso Avançado de Automação">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Descrição Detalhada:</label>
+                            <textarea rows="3" v-model="certificado.descricao" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-purple-500 outline-none transition-all resize-none" placeholder="Ex: por concluir satisfatoriamente o curso de..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 flex flex-col justify-start">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Pré-Visualização:</label>
+                        <div class="w-full bg-white text-slate-800 rounded-xl p-6 border-4 border-amber-400 shadow-inner flex flex-col justify-between text-center relative aspect-[4/3]">
+                            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Certificado de Participação</div>
+                            <div class="font-serif text-xl text-emerald-800 italic font-semibold my-2">
+                                {{ certificado.participante || "[Nome do Participante]" }}
+                            </div>
+                            <div class="text-[9px] text-slate-600 px-2 leading-relaxed italic border-t border-b border-slate-100 py-2 bg-slate-50/50">
+                                Certificamos que o titular participou no <strong>{{ certificado.evento || '[Nome da Atividade]' }}</strong>, {{ certificado.descricao || 'com aproveitamento exemplar.' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8">
+                     <button @click="runSimulation" class="w-full bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold py-3 rounded-xl transition-all text-sm tracking-wide shadow-md mt-2">
+                            <i class="fas fa-file-signature mr-2"></i> EMITIR CONTRATO COMERCIAL
+                        </button>
+                </div>
+            </div>
+
+            <!-- TELA DE SUCESSO -->
+            <div v-if="view === 'sucesso'" class="fixed inset-0 z-50 bg-[#050a1a]/95 flex items-center justify-center p-6">
+                <div class="w-full max-w-2xl glass p-10 rounded-3xl text-center border-emerald-500/30">
+                    <div class="w-24 h-24 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_30px_rgba(0,255,153,0.5)]">
+                        <i class="fas fa-check text-4xl text-slate-900"></i>
+                    </div>
+                    <h2 class="urbanist text-4xl font-bold text-white mb-2">Processamento Concluído!</h2>
+                    <div class="grid grid-cols-1 gap-4 mb-10 text-left">
+                        <div v-for="file in files" class="bg-slate-900/50 p-4 rounded-xl flex justify-between items-center border border-slate-800">
+                            <span class="text-sm"><i :class="file.icon" class="mr-3"></i> {{ file.name }}</span>
+                            <button class="bg-emerald-500/10 text-emerald-400 px-4 py-1 rounded-lg text-xs font-bold hover:bg-emerald-500 hover:text-slate-950 transition-all">DOWNLOAD</button>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <button @click="changeView('dashboard')" class="flex-1 bg-emerald-500 text-slate-950 font-bold py-4 rounded-xl">Voltar ao Painel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARREGAMENTO (LOADING) -->
+            <div v-if="loading" class="fixed inset-0 z-[100] bg-black/60 backdrop-blur-md flex flex-col items-center justify-center">
+                <div class="w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+                <p class="text-emerald-400 font-bold animate-pulse">AG AutoGest: Processando operação...</p>
+            </div>
+
+        </main>
+    </template>
+</div>
+            <script>
+                const { createApp, ref, computed, nextTick, onMounted } = Vue;
+
+    createApp({
+        setup() {
+            // Endereço do seu Back-end C#
+            const API_URL = "http://localhost:5001/api";
+
+            // --- SUAS VARIÁVEIS ORIGINAIS ---
+            const view = ref('hero');
+            const contractTab = ref('cliente'); 
+            const reportModel = ref('operacoes');
+            const loading = ref(false);
+            const showPass = ref(false);
+            const form = ref({ email: '', password: '' });
+            
+            const estagio = ref({
+                nome: 'Fernando Emanuel Francisco Dombo',
+                idade: 23,
+                bi: '009039432LA044',
+                naturalidade: 'Sambizanga',
+                morada: 'Município de Mulenvos, bairro Boa Fé',
+                curso: 'Construção Civil especialidade em Gestão de Projetos / Gestão de Empresas',
+                instituicao: 'Instituto Politécnico Industrial de Luanda IPIL',
+                departamento: 'Operações e Gestão de Projetos',
+                carga: '20 horas',
+                regime: 'Híbrido',
+                kpi: 'Executar e atualizar matriz de tarefas semanais dos micro-negócios',
+                ofereceTransporte: false
+            });
+
+            // --- NOVAS VARIÁVEIS PARA OS CONTRATOS (CONEXÃO C#) ---
+            const contratos = ref([]);
+            const novoContrato = ref({
+                titulo: '',
+                descricao: 'Contrato gerado via sistema Autogest.',
+                nomeCliente: '',
+                valor: 0,
+                status: 'Pendente'
+            });
+
+            // --- FUNÇÕES PARA COMUNICAÇÃO COM A WEB API ---
+            const listarContratos = async () => {
+                try {
+                    const resposta = await fetch(`${API_URL}/contratos`);
+                    if (!resposta.ok) throw new Error("Erro ao buscar dados do servidor");
+                    contratos.value = await resposta.json();
+                } catch (error) {
+                    console.error("Erro ao listar:", error);
+                }
+            };
+
+            const salvarContrato = async () => {
+                try {
+                    const resposta = await fetch(`${API_URL}/contratos`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(novoContrato.value)
+                    });
+
+                    if (!resposta.ok) throw new Error("Erro ao salvar no banco");
+
+                    alert("Contrato guardado com sucesso no SQLite!");
+                    
+                    novoContrato.value = {
+                        titulo: '',
+                        descricao: 'Contrato gerado via sistema Autogest.',
+                        nomeCliente: '',
+                        valor: 0,
+                        status: 'Pendente'
+                    };
+
+                    await listarContratos();
+                } catch (error) {
+                    console.error("Erro ao salvar:", error);
+                    alert("Não foi possível salvar o contrato.");
+                }
+            };
+
+            onMounted(() => {
+                listarContratos();
+            });
+            
+
+            // --- RETORNO DOS DADOS PARA O HTML ---
+            return {
+                view,
+                contractTab,
+                reportModel,
+                loading,
+                showPass,
+                form,
+                estagio,
+                contratos,
+                novoContrato,
+                listarContratos,
+                salvarContrato,
+            
+            }
+        }
+    }).mount('#app');
+
+  </script>
+  
+
+</body>
+</html>

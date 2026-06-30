@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: ./Back/src/AG.AutoGest.Api
+      dockerfile: Dockerfile
+    image: autogest-api
+    container_name: autogest_api
+    ports:
+      - "5001:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    volumes:
+      - autogest_data:/var/autogest_data
+
+  ui:
+    image: nginx:alpine
+    container_name: autogest_ui
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    volumes:
+      - ./UI:/usr/share/nginx/html:ro
+      - ./UI/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  autogest_data:
